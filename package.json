@@ -1,0 +1,27 @@
+{
+  "name": "scribd-a-pdf",
+  "version": "1.1.0",
+  "description": "Descargador de documentos de Scribd a PDF, con interfaz web y CLI.",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "bash start.sh",
+    "server": "node server.js",
+    "cli": "node cli.js"
+  },
+  "keywords": [
+    "scribd",
+    "pdf",
+    "downloader"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.65.2"
+  }
+}

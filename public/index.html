@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scribd a PDF — Descarga documentos de Scribd gratis</title>
+  <meta name="description" content="Pega el enlace de un documento de Scribd y descárgalo completo en PDF. Gratis, sin cuenta y en alta calidad." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314b8a6'/%3E%3Cpath d='M32 16v24m0 0l-9-9m9 9l9-9M20 46h24' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+        </svg>
+      </span>
+      <span class="brand-name">Scribd<span class="brand-accent">PDF</span></span>
+    </a>
+    <nav class="nav">
+      <a href="#como">Cómo funciona</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="pill"><span class="dot"></span> Gratis · Sin registro · Sin captchas</span>
+      <h1>Tus documentos de Scribd,<br /><span class="gradient">en PDF y sin dramas.</span></h1>
+      <p class="sub">
+        Pega el enlace del documento y llévate <strong>todas sus páginas</strong> en un PDF
+        nítido, listo para leer sin conexión. Sin cuenta y sin instalar nada.
+      </p>
+
+      <form id="form" class="search" novalidate>
+        <div class="field">
+          <svg class="field-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+            <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+          </svg>
+          <input
+            id="url"
+            name="url"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://www.scribd.com/document/123456789/mi-documento"
+            aria-label="Enlace del documento de Scribd"
+          />
+          <button type="button" id="paste" class="paste" title="Pegar enlace">Pegar</button>
+        </div>
+        <button type="submit" id="submit" class="btn primary">
+          <span class="btn-label">Descargar PDF</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="hint">También puedes pegar solo el ID del documento. Ej.: <code>123456789</code></p>
+
+      <div id="panel" class="panel is-hidden" aria-live="polite">
+        <div class="panel-main">
+          <div class="cover">
+            <img id="cover" alt="Portada del documento" class="is-hidden" />
+            <div id="coverPlaceholder" class="cover-placeholder">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+              </svg>
+              <span>PDF</span>
+            </div>
+          </div>
+
+          <div class="panel-info">
+            <div class="panel-heading">
+              <h2 id="docTitle">Preparando documento…</h2>
+              <span id="docBadge" class="badge is-hidden">PDF</span>
+            </div>
+            <p id="docMeta" class="muted">Conectando con Scribd…</p>
+
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+              <div id="barFill" class="bar-fill"></div>
+            </div>
+            <div class="progress-row">
+              <span id="status" class="status">Iniciando…</span>
+              <span id="pct" class="pct">0%</span>
+            </div>
+
+            <div id="thumbs" class="thumbs" aria-label="Páginas descargadas"></div>
+            <ul id="warnings" class="warnings"></ul>
+
+            <div id="result" class="result is-hidden">
+              <a id="download" class="btn primary big" download>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+                </svg>
+                Descargar PDF
+              </a>
+              <button id="again" class="btn ghost" type="button">Descargar otro</button>
+            </div>
+
+            <div id="errorBox" class="error-box is-hidden">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16.5v.01" />
+              </svg>
+              <div>
+                <strong>No se pudo descargar</strong>
+                <p id="errorText"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <article class="feature">
+        <div class="feature-icon teal">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+        </div>
+        <h3>Todas las páginas</h3>
+        <p>Descarga el documento completo, no solo la primera página de la vista previa.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon violet">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z" /></svg>
+        </div>
+        <h3>Texto seleccionable</h3>
+        <p>Reconstruimos el texto y las imágenes de cada página: nítido, buscable y sin capturas borrosas.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon amber">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7" /></svg>
+        </div>
+        <h3>Sin registro</h3>
+        <p>Ni cuenta, ni correo, ni anuncios intermedios. Pega, espera y descarga.</p>
+      </article>
+    </section>
+
+    <section id="como" class="steps">
+      <div class="section-head">
+        <h2>Cómo funciona</h2>
+        <p>Tres pasos y el PDF está en tu computadora.</p>
+      </div>
+      <ol class="step-list">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h4>Copia el enlace del documento</h4>
+            <p>Abre el documento en Scribd y copia la dirección de la barra del navegador. También sirve el ID numérico.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h4>Pégalo y pulsa «Descargar PDF»</h4>
+            <p>Nuestro servidor abre el visor de Scribd y renderiza cada página del documento.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <h4>Guarda tu PDF</h4>
+            <p>Cuando termine, pulsa el botón de descarga. El archivo se borra del servidor automáticamente en 3 horas.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="faq" class="faq">
+      <div class="section-head">
+        <h2>Preguntas frecuentes</h2>
+        <p>Lo importante, sin letra chiquita.</p>
+      </div>
+      <details>
+        <summary>¿Es realmente gratis?</summary>
+        <p>Sí. No hay cuenta, suscripción ni límite de descargas diarias. Solo esperas a que el servidor genere el PDF.</p>
+      </details>
+      <details>
+        <summary>¿Funciona con documentos premium?</summary>
+        <p>Sí. Descargamos todas las páginas que Scribd sirve en su visor, también en documentos marcados como premium o restringidos, y quitamos el desenfoque de las páginas bloqueadas. La única excepción son los libros de Everand con candado de suscripción, que solo exponen su vista previa.</p>
+      </details>
+      <details>
+        <summary>¿Qué pasa con los archivos que descargo?</summary>
+        <p>Se guardan en el servidor durante 3 horas y luego se eliminan. Nadie más puede acceder a tu descarga sin el enlace del trabajo.</p>
+      </details>
+      <details>
+        <summary>¿Puedo descargar varias cosas a la vez?</summary>
+        <p>Puedes enviar varias, pero se procesan de una en una para no saturar a Scribd. Verás tu posición en la cola.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho para uso personal y educativo. Respeta los derechos de autor de cada documento.</p>
+    <p class="tiny">No afiliado a Scribd. · <a href="#como">Cómo funciona</a> · <a href="#faq">Preguntas</a></p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
